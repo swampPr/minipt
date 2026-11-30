@@ -39,7 +39,11 @@ type Tones struct {
 	Bright color.RGBA
 }
 
-var ErrEffect = errors.New("this is not a valid duotone effect")
+var (
+	ErrEffect    = errors.New("this is not a valid duotone effect")
+	ErrOutFormat = errors.New("format for destination is ambiguous. e.g /out/file, try /out/file.png")
+	ErrOutPath   = errors.New("the output file may already exist. delete, rename or choose another out path")
+)
 
 var toneRegistry = map[Effect]Tones{
 	Spotify:       {Dark: color.RGBA{R: 0, G: 0, B: 126}, Bright: color.RGBA{R: 106, G: 255, B: 127}},
@@ -120,11 +124,11 @@ func DuotoneImage(srcPath string, dstPath string, effect Effect) error {
 			return nil
 		}
 
-		return fmt.Errorf("the output file may already exist. delete, rename or choose another out path")
+		return ErrOutPath
 	}
 
 	if outFormat == "" {
-		return fmt.Errorf("output path does not exist or is ambiguous e.g './output/file' ")
+		return ErrOutFormat
 	}
 
 	newName := strings.TrimSuffix(filepath.Base(dstPath), "."+outFormat)
